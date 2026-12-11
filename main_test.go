@@ -59,6 +59,27 @@ func TestSpansCarryGenerationMarker(t *testing.T) {
 	}
 }
 
+func TestTraceNameIsSharedByRootAndAttempts(t *testing.T) {
+	tr := &finishedTrace{
+		TraceID: "trace-name", RequestedModel: "requested-alias", Model: "selected-model",
+		StartedAt: base, CompletedAt: base.Add(time.Second),
+		Attempts: []usageRecord{
+			{Provider: "claude", Model: "selected-model", RequestedAt: base, Failed: true},
+			{Provider: "codex", Model: "fallback-model", RequestedAt: base},
+		},
+	}
+	spans := buildTraceSpans(tr, testConfig(), base)
+	want := "cpa.request requested-alias"
+	if len(spans) != 3 || spans[0].Name != want {
+		t.Fatalf("expected a request named %q and two attempts", want)
+	}
+	for _, span := range spans {
+		if got := attrKeys(span.Attributes)["langfuse.trace.name"]; got != want {
+			t.Errorf("span %q has trace name %q, want %q", span.Name, got, want)
+		}
+	}
+}
+
 // Both backends read content from different attributes, so one span has to
 // carry all of them.
 func TestSpansCarryContentForBothBackends(t *testing.T) {

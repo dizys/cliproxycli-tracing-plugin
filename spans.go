@@ -121,9 +121,10 @@ func buildTraceSpans(tr *finishedTrace, cfg config, now time.Time) []otlpSpan {
 	tid := traceIDFor(firstNonEmpty(tr.TraceID, tr.RequestID))
 	rootID := newSpanID()
 
-	model := firstNonEmpty(tr.RequestedModel, tr.Model)
+	traceName := requestSpanName(firstNonEmpty(tr.RequestedModel, tr.Model))
 
 	var root attrs
+	root.str("langfuse.trace.name", traceName)
 	root.str("cpa.trace_id", tr.TraceID)
 	root.str("cpa.request_id", tr.RequestID)
 	root.str("cpa.outcome", tr.Outcome)
@@ -144,7 +145,7 @@ func buildTraceSpans(tr *finishedTrace, cfg config, now time.Time) []otlpSpan {
 	rootSpan := otlpSpan{
 		TraceID:           tid,
 		SpanID:            rootID,
-		Name:              requestSpanName(model),
+		Name:              traceName,
 		Kind:              spanKindServer,
 		StartTimeUnixNano: unixNano(tr.StartedAt),
 		EndTimeUnixNano:   unixNano(tr.CompletedAt),
@@ -171,6 +172,8 @@ func buildTraceSpans(tr *finishedTrace, cfg config, now time.Time) []otlpSpan {
 		u := &tr.Attempts[i]
 		sid := newSpanID()
 		var a attrs
+		// Langfuse v4 groups observation rows by their own trace name.
+		a.str("langfuse.trace.name", traceName)
 		a.str("gen_ai.system", u.Provider)
 		a.str("gen_ai.provider.name", u.Provider)
 		a.str("gen_ai.request.model", u.Model)
