@@ -37,6 +37,7 @@ backend with no per-backend configuration:
 | Tokens | `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, cached, reasoning |
 | Models | `gen_ai.request.model`, `gen_ai.response.model` |
 | Provenance | `cpa.content.prompt_source`, `cpa.content.completion_source`, `cpa.content.*_truncated` |
+| Trace name | `langfuse.trace.name` on the root and every attempt span |
 
 ### Sessions and tool calls
 
@@ -201,7 +202,7 @@ reported to the host log.
 Requires Go 1.24+ and a C compiler (cgo).
 
 ```sh
-./build.sh                     # -> cliproxy-tracing-v0.2.2.so (linux/amd64)
+./build.sh                     # -> cliproxy-tracing-v0.2.3.so (linux/amd64)
 ARCH=arm64 ./build.sh          # native arm64 build
 ./build-release.sh             # plugin-store artifacts in dist/
 ```
